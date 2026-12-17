@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  edge-ai-1:
+    build: ./edge-ai
+    container_name: edge-ai-1
+    environment:
+      - WORKER_NAME=edge-ai-1
+    volumes:
+      - shared-stats:/data
+    networks:
+      - edge-net
+    restart: unless-stopped
+
+  edge-ai-2:
+    build: ./edge-ai
+    container_name: edge-ai-2
+    environment:
+      - WORKER_NAME=edge-ai-2
+    volumes:
+      - shared-stats:/data
+    networks:
+      - edge-net
+    restart: unless-stopped
+
+  nginx-lb:
+    image: nginx:1.27-alpine
+    container_name: nginx-lb
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx-lb/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - edge-ai-1
+      - edge-ai-2
+    networks:
+      - edge-net
+    restart: unless-stopped
+
+networks:
+  edge-net:
+
+volumes:
+  shared-stats:
